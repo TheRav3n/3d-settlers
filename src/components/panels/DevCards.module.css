@@ -16,6 +16,10 @@
   border: 0;
   border-radius: 9px;
   background: none;
+  /* The number looks like the one on the resources, which are not buttons */
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
   transition: transform 0.15s;
 }
 .card:hover, .card[aria-expanded='true'] { transform: translateY(-6px); z-index: 1; }
@@ -24,8 +28,7 @@
 .card[data-fresh='true'] img { opacity: 0.6; }
 .card b {
   position: absolute;
-  /* On the side that the next card never covers */
-  left: -2px;
+  right: -2px;
   bottom: 0;
   min-width: 22px;
   padding: 0 5px;
@@ -48,8 +51,13 @@
   font-style: normal;
   font-weight: 800;
 }
-/* Four or five kinds lie a little on top of each other */
+/* Four or five kinds lie a little under the one before, so every number stays in view */
 .cards[data-many='true'] .slot + .slot { margin-left: -16px; }
+.cards .slot:nth-child(1) { z-index: 5; }
+.cards .slot:nth-child(2) { z-index: 4; }
+.cards .slot:nth-child(3) { z-index: 3; }
+.cards .slot:nth-child(4) { z-index: 2; }
+.cards .slot:hover, .cards .slot:has([aria-expanded='true']) { z-index: 6; }
 
 .bubble {
   position: absolute;
