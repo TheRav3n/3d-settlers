@@ -8,7 +8,7 @@ const files = (dir: string) =>
     .map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/'));
 
 const code = [...files('src').filter((f) => /\.(tsx?|css)$/.test(f)), 'index.html'].map((f) => readFileSync(f, 'utf8')).join('\n');
-const used = [...new Set(code.match(/\/assets\/[\w/${}.?'" ]*?\.svg/g))];
+const used = [...new Set(code.match(/\/assets\/[\w/${}.?'" ]*?\.(?:svg|jpg)/g))];
 
 describe('pictures and sounds', () => {
   it('exist when the code names them', () => {

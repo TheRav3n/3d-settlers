@@ -35,6 +35,7 @@ import {
   shuffle,
   validatePlayerName,
 } from './utils';
+import { withPreview } from './preview';
 
 const ALL_PLAYER_COLORS: PlayerColor[] = [
   'red', 'blue', 'orange', 'white', 'green', 'purple',
@@ -535,6 +536,6 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const response = await routePartykitRequest(request, env);
     if (response) return response;
-    return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not Found', { status: 404 });
+    return env.ASSETS ? withPreview(request, await env.ASSETS.fetch(request)) : new Response('Not Found', { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
