@@ -119,8 +119,7 @@ let animationsOff = false;
 const setAnimationsOff = (off: boolean) => {
   animationsOff = off;
 };
-const reducedMotion = () =>
-  animationsOff || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+const reducedMotion = () => animationsOff;
 
 /** Runs `step` with 0..1 over `ms`, starting `delay` ms after it mounts. */
 function useTween(ms: number, delay: number, step: (t: number) => void, enabled = true) {

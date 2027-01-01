@@ -201,7 +201,8 @@ const defaults: UISliceState = {
   showDiceStats: false,
   compactPlayerPanels: false,
   isFullscreen: false,
-  animations: true,
+  // The switch in the settings decides; the device only says where it starts
+  animations: !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   shortcuts: {},
   zoomLevel: 1.0,
   hoveredHex: null,
