@@ -131,7 +131,7 @@ export const COLOR_CONFIG: Record<PlayerColor, ColorInfo> = {
 
 /** The colours that shine: dark, body and glint of the metal */
 export const METALS: Partial<Record<PlayerColor, [string, string, string]>> = {
-  bronze: ['#63300f', '#b5682f', '#ffcf9c'],
+  bronze: ['#7d4219', '#c87d42', '#ffd6a8'],
   gold: ['#a8700c', '#f6bd27', '#fff3b0'],
   silver: ['#5d666f', '#b4bbc2', '#ffffff'],
 };

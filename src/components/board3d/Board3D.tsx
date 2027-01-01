@@ -118,8 +118,8 @@ metal.onBeforeCompile = (shader) => {
        // Dark and light bands, as on polished metal; they glide when the camera turns
        vec3 toEye = normalize(cameraPosition - vAt);
        float band = sin((vAt.x + vAt.y * 1.4 - vAt.z * 0.6) * 10.0 + toEye.x * 7.0 + toEye.y * 4.0);
-       vec3 polished = diffuseColor.rgb * mix(0.38, 1.0, smoothstep(-0.95, 0.25, band));
-       polished = mix(polished, diffuseColor.rgb * 1.25, 0.85 * smoothstep(0.7, 1.0, band));
+       vec3 polished = diffuseColor.rgb * mix(0.68, 1.0, smoothstep(-0.95, 0.25, band));
+       polished = mix(polished, diffuseColor.rgb * 1.45, 0.85 * smoothstep(0.7, 1.0, band));
        diffuseColor.rgb = mix(diffuseColor.rgb, polished, vShine);`
     )
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.24, vShine);')
@@ -148,7 +148,7 @@ function MetalSky() {
   useLayoutEffect(() => {
     const sky = new THREE.Scene();
     const dome = new THREE.SphereGeometry(10, 32, 24);
-    const stops: [number, string][] = [[-1, '#d8c3a0'], [-0.45, '#fff6e6'], [-0.12, '#8d8478'], [0.06, '#59626c'], [0.28, '#dfe8ee'], [0.6, '#ffffff'], [1, '#dbe5ec']];
+    const stops: [number, string][] = [[-1, '#d8c3a0'], [-0.45, '#fff6e6'], [-0.12, '#c4b59f'], [0.06, '#a39d94'], [0.28, '#dfe8ee'], [0.6, '#ffffff'], [1, '#dbe5ec']];
     const colors: number[] = [];
     for (let i = 0; i < dome.attributes.position.count; i++) {
       const y = dome.attributes.position.getY(i) / 10;
@@ -171,7 +171,7 @@ function MetalSky() {
     const generator = new THREE.PMREMGenerator(gl);
     const target = generator.fromScene(sky, 0.02);
     metal.envMap = target.texture;
-    metal.envMapIntensity = 0.95;
+    metal.envMapIntensity = 1.4;
     metal.needsUpdate = true;
     for (const thing of [dome, paint, lamp, panel, generator]) thing.dispose();
     return () => {
