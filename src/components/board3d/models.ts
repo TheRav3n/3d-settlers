@@ -7,12 +7,20 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { TerrainType } from '@/types/common';
+import { COLOR_CONFIG, METALS, type PlayerColor, type TerrainType } from '@/types/common';
 import { GROUND_LEVEL, PIECE_LEVEL, seeded } from './layout';
 
 type V3 = [number, number, number];
 /** One colour, or a colour per face from where its middle is on the model. */
 type Paint = string | ((x: number, y: number, z: number) => string);
+
+/** The player colours that are metal, with the colour of the metal itself */
+const metals = new Map(
+  Object.entries(METALS).map(([name, [, body]]) => [COLOR_CONFIG[name as PlayerColor].hex, body])
+);
+export const isMetal = (color: string) => metals.has(color);
+/** Every shade of those that is used in a model, so the faces can be told from wood and stone */
+const shiny = new Set(metals.values());
 
 class Builder {
   private parts: THREE.BufferGeometry[] = [];
@@ -28,6 +36,7 @@ class Builder {
     const raw = flat.attributes.position;
     const c = new THREE.Color();
     const colors = new Float32Array(raw.count * 3);
+    const shine = new Float32Array(raw.count).fill(typeof paint === 'string' && shiny.has(paint) ? 1 : 0);
     for (let i = 0; i < raw.count; i += 3) {
       const middle = (axis: number) =>
         (raw.array[i * 3 + axis] + raw.array[i * 3 + 3 + axis] + raw.array[i * 3 + 6 + axis]) / 3;
@@ -47,6 +56,7 @@ class Builder {
       sways[i] = sway * Math.max(0, flat.attributes.position.getY(i));
     }
     flat.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    flat.setAttribute('shine', new THREE.BufferAttribute(shine, 1));
     flat.setAttribute('sway', new THREE.BufferAttribute(sways, 1));
     this.parts.push(flat);
     return this;
@@ -286,7 +296,9 @@ const shade = (hex: string, amount: number) => {
   const c = new THREE.Color(hex);
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
-  return `#${c.setHSL(hsl.h, hsl.s, THREE.MathUtils.clamp(hsl.l + amount, 0, 1)).getHexString()}`;
+  const shaded = `#${c.setHSL(hsl.h, hsl.s, THREE.MathUtils.clamp(hsl.l + amount, 0, 1)).getHexString()}`;
+  if (shiny.has(hex)) shiny.add(shaded);
+  return shaded;
 };
 
 /** An edge that stands out from the piece itself and from the sand. */
@@ -359,7 +371,8 @@ function house(b: Builder, [x, y, z]: V3, w: number, h: number, d: number, color
 }
 
 /** A timber-framed cottage. */
-export const settlement = (color: string) => {
+export const settlement = (player: string) => {
+  const color = metals.get(player) ?? player;
   const b = new Builder();
   b.add(drum(0.21, 0.225, PIECE_LEVEL, 8), STONE, [0, -PIECE_LEVEL / 2, 0]);
   b.add(drum(0.2, 0.21, 0.034, 8), color, [0, 0.017, 0]);
@@ -371,7 +384,8 @@ export const settlement = (color: string) => {
 };
 
 /** A small town: two houses around a stone tower with a flag. */
-export const city = (color: string) => {
+export const city = (player: string) => {
+  const color = metals.get(player) ?? player;
   const b = new Builder();
   const dark = shade(color, -0.1);
   b.add(drum(0.3, 0.315, PIECE_LEVEL, 8), STONE, [0, -PIECE_LEVEL / 2, 0]);
@@ -391,7 +405,8 @@ export const city = (color: string) => {
 export const ROAD_PLANKS = 7;
 
 /** One length of road with its plank. A road lies along the x axis. */
-const plank = (b: Builder, color: string, i: number) => {
+const plank = (b: Builder, player: string, i: number) => {
+  const color = metals.get(player) ?? player;
   const x = (i - (ROAD_PLANKS - 1) / 2) * 0.092;
   const end = i === 0 ? -1 : i === ROAD_PLANKS - 1 ? 1 : 0;
   b.add(box(0.093 + Math.abs(end) * 0.022, 0.03, 0.2), outline(color), [x + end * 0.011, 0.015, 0]);

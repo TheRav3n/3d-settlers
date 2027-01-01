@@ -11,7 +11,7 @@ import {
   selectLongestRoad,
 } from '@/game/state/slices/gameSlice';
 import { selectLocalPlayerId } from '@/game/state/slices/lobbySlice';
-import { COLOR_CONFIG } from '@/types';
+import { COLOR_CONFIG, playerPaint } from '@/types';
 import { handSize } from '@/utils/placement';
 import styles from './hud.module.css';
 
@@ -49,7 +49,7 @@ export const PlayerPanelList: React.FC<{ settled?: boolean; compact?: boolean }>
             className={styles.player}
             data-turn={p.id === currentId}
             data-away={!p.isConnected}
-            style={{ '--player': COLOR_CONFIG[p.color].hex } as React.CSSProperties}
+            style={{ '--player': COLOR_CONFIG[p.color].hex, '--paint': playerPaint(p.color) } as React.CSSProperties}
           >
             <div className={styles.points} title={tr(`${points} of ${goal} points`)}>
               <b key={points}>{points}</b>

@@ -18,7 +18,7 @@
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: var(--player);
+  background: var(--paint);
   border: 2px solid #fff;
   color: #fff;
   font: 800 1.35rem var(--font-display);

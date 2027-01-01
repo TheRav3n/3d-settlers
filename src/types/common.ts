@@ -128,3 +128,18 @@ export const COLOR_CONFIG: Record<PlayerColor, ColorInfo> = {
   pink: { name: 'Pink', hex: '#EC407A' },
   mysticblue: { name: 'Mystic Blue', hex: '#0D47A1' },
 };
+
+/** The colours that shine: dark, body and glint of the metal */
+export const METALS: Partial<Record<PlayerColor, [string, string, string]>> = {
+  bronze: ['#63300f', '#b5682f', '#ffcf9c'],
+  gold: ['#a8700c', '#f6bd27', '#fff3b0'],
+  silver: ['#5d666f', '#b4bbc2', '#ffffff'],
+};
+
+/** A CSS background in a player's colour */
+export function playerPaint(color?: PlayerColor | null): string {
+  const metal = color && METALS[color];
+  if (!metal) return (color && COLOR_CONFIG[color]?.hex) || 'transparent';
+  const [dark, body, glint] = metal;
+  return `linear-gradient(135deg, ${dark}, ${body} 28%, ${glint} 46%, ${body} 60%, ${dark})`;
+}

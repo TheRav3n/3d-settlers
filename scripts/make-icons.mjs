@@ -23,6 +23,24 @@ const mix = (a, b, t) => {
 const light = (c, t) => mix(c, '#ffffff', t);
 const dark = (c, t) => mix(c, '#14243d', t);
 
+/** Gold, silver and bronze get a band of light across every face */
+const common = readFileSync(new URL('../src/types/common.ts', import.meta.url), 'utf8');
+const METALS = Object.fromEntries([...common.matchAll(/^\s+(\w+): \['(#\w{6})', '(#\w{6})', '(#\w{6})'\],$/gm)].map(([, name, ...tones]) => [name, tones]));
+if (Object.keys(METALS).length !== 3) throw new Error('Could not read the metals');
+const metallic = (drawing, [low, body, high]) => {
+  const bands = [];
+  const painted = drawing.replace(/fill="(#\w{6})"/g, (all, fill) => {
+    const tones = { [body]: [0.15, 0.75], [light(body, 0.35)]: [0.5, 1], [light(body, 0.4)]: [0.5, 1], [light(body, 0.22)]: [0.35, 0.9], [dark(body, 0.35)]: [-0.6, 0.1], [dark(body, 0.3)]: [-0.5, 0.15], [dark(body, 0.28)]: [-0.4, 0.2], [dark(body, 0.48)]: [-0.9, -0.3] }[fill];
+    if (!tones) return all;
+    const tone = (t) => (t < 0 ? mix(body, low, -t) : mix(body, high, t));
+    const id = 'm' + bands.length;
+    const [from, to] = tones.map(tone);
+    bands.push(`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0.6"><stop stop-color="${mix(from, low, 0.25)}"/><stop offset=".34" stop-color="${from}"/><stop offset=".5" stop-color="${to}"/><stop offset=".62" stop-color="${from}"/><stop offset="1" stop-color="${mix(from, low, 0.45)}"/></linearGradient>`);
+    return `fill="url(#${id})"`;
+  });
+  return `<defs>${bands.join('')}</defs>${painted}`;
+};
+
 /** A pale edge around the whole drawing, so every colour shows on every background. */
 const edged = (d, body, width = 7) =>
   `<path d="${d}" fill="#fffaf0" stroke="#fffaf0" stroke-width="${width}" stroke-linejoin="round"/>${body}`;
@@ -92,18 +110,19 @@ const knight = (c) => {
 };
 
 const colors = [
-  ...readFileSync(new URL('../src/types/common.ts', import.meta.url), 'utf8').matchAll(
+  ...common.matchAll(
     /^\s+(\w+): \{ name: '[^']+', hex: '(#\w{6})' \}/gm
   ),
 ];
 if (colors.length !== 12) throw new Error('Could not read the player colours');
 for (const [, name, hex] of colors) {
   // Pure black would lose all its facets
-  const c = name === 'black' ? '#3a3f4a' : hex.toLowerCase();
-  save(`buildings/settlement_${name}.svg`, [96, 96], settlement(c));
-  save(`buildings/city_${name}.svg`, [96, 96], city(c));
-  save(`buildings/road_${name}.svg`, [96, 96], road(c));
-  save(`pieces/knight_level1_active_${name}.svg`, [96, 96], knight(c));
+  const c = name === 'black' ? '#3a3f4a' : (METALS[name]?.[1] ?? hex.toLowerCase());
+  const finish = (drawing) => (METALS[name] ? metallic(drawing, METALS[name]) : drawing);
+  save(`buildings/settlement_${name}.svg`, [96, 96], finish(settlement(c)));
+  save(`buildings/city_${name}.svg`, [96, 96], finish(city(c)));
+  save(`buildings/road_${name}.svg`, [96, 96], finish(road(c)));
+  save(`pieces/knight_level1_active_${name}.svg`, [96, 96], finish(knight(c)));
 }
 
 // --- Icons -------------------------------------------------------------------

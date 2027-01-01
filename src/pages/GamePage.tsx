@@ -58,6 +58,7 @@ import type { BuildMode } from '@/game/state/slices/uiSlice';
 import type { DevelopmentCardType } from '@/types/cards';
 import type { PlayerColor, ResourceCounts, ResourceType } from '@/types/common';
 import { DICE_MS, playerHex } from '@/components/board3d/layout';
+import { playerPaint } from '@/types';
 import { GameContainer } from '@/components/game';
 import { GameBoard } from '@/components/board';
 import { Bank, GameLog, PlayerPanelList } from '@/components/panels';
@@ -470,7 +471,7 @@ export function GamePage() {
         </div>
 
         <div className={styles.top}>
-          <div className={styles.banner} data-mine={isMyTurn} style={{ '--player': playerHex(active?.color) } as React.CSSProperties}>
+          <div className={styles.banner} data-mine={isMyTurn} style={{ '--player': playerHex(active?.color), '--paint': playerPaint(active?.color) } as React.CSSProperties}>
             <span className={styles.bannerDot} />
             <span>{prompt}</span>
             {roll && settled && <b className={styles.rolled}>{roll.die1 + roll.die2}</b>}
@@ -587,7 +588,7 @@ export function GamePage() {
                   .filter((p) => o.acceptedBy?.includes(p.id))
                   .map((p) => (
                     <button key={p.id} className={styles.accept} onClick={() => actions.confirmTrade(o.id, p.id)}>
-                      <i className={styles.partner} style={{ background: playerHex(p.color) }} />
+                      <i className={styles.partner} style={{ background: playerPaint(p.color) }} />
                       {tr(`Trade with ${p.name}`)}
                     </button>
                   ))}

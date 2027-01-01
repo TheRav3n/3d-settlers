@@ -1,4 +1,4 @@
-import { COLOR_CONFIG } from '@/types';
+import { COLOR_CONFIG, playerPaint } from '@/types';
 import { tr } from '@/i18n';
 import type { PlayerColor } from '@/types';
 import styles from './home.module.css';
@@ -98,7 +98,7 @@ function PlayerSlot({
     >
       <div
         className={styles.playerColorSwatch}
-        style={{ backgroundColor: colorInfo?.hex || 'transparent' }}
+        style={{ background: playerPaint(player.color) }}
         title={(colorInfo && tr(colorInfo.name)) || tr('No color selected')}
       />
       <div className={styles.playerInfo}>

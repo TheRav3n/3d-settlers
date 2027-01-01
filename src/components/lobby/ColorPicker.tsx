@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { tr } from '@/i18n';
-import { PLAYER_COLORS, COLOR_CONFIG } from '@/types';
+import { PLAYER_COLORS, COLOR_CONFIG, playerPaint } from '@/types';
 import type { PlayerColor } from '@/types';
 import styles from './home.module.css';
 
@@ -55,7 +55,7 @@ export function ColorPicker({
             className={`${styles.colorSwatch} ${isSelected ? styles.colorSwatchSelected : ''} ${
               !isAvailable ? styles.colorSwatchDisabled : ''
             }`}
-            style={{ backgroundColor: colorInfo.hex }}
+            style={{ background: playerPaint(color) }}
             onClick={() => handleColorClick(color)}
             disabled={!isAvailable}
           >

@@ -5,7 +5,7 @@
  * highlighted spots. All rules live in utils/placement and network/host.
  */
 
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -99,6 +99,87 @@ land.onBeforeCompile = (shader) => {
   );
 };
 
+/** Gold, silver and bronze: the faces with `shine` mirror the sky, and a glint runs over them now and then. */
+const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
+const glint = { value: 1 };
+metal.onBeforeCompile = (shader) => {
+  shader.uniforms.uTime = time;
+  shader.uniforms.uGlint = glint;
+  shader.vertexShader = `attribute float shine;\nvarying float vShine;\nvarying vec3 vAt;\n${shader.vertexShader}`.replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+     vShine = shine;
+     vAt = (modelMatrix * vec4(position, 1.0)).xyz;`
+  );
+  shader.fragmentShader = `uniform float uTime;\nuniform float uGlint;\nvarying float vShine;\nvarying vec3 vAt;\n${shader.fragmentShader}`
+    .replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+       // Dark and light bands, as on polished metal; they glide when the camera turns
+       vec3 toEye = normalize(cameraPosition - vAt);
+       float band = sin((vAt.x + vAt.y * 1.4 - vAt.z * 0.6) * 10.0 + toEye.x * 7.0 + toEye.y * 4.0);
+       vec3 polished = diffuseColor.rgb * mix(0.38, 1.0, smoothstep(-0.95, 0.25, band));
+       polished = mix(polished, min(vec3(1.0), diffuseColor.rgb * 1.5 + 0.1), 0.85 * smoothstep(0.7, 1.0, band));
+       diffuseColor.rgb = mix(diffuseColor.rgb, polished, vShine);`
+    )
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.24, vShine);')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vShine * 0.9;')
+    .replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+       // Not quite flat, so the reflection bends across a face
+       normal = normalize(normal + vShine * 0.24 * vec3(sin(vAt.x * 17.0 + vAt.y * 23.0), cos(vAt.z * 19.0 - vAt.y * 15.0), 0.0));`
+    )
+    .replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       float sweep = fract((vAt.x + vAt.y * 0.8 - vAt.z * 0.5) * 0.11 - uTime * 0.13);
+       totalEmissiveRadiance += uGlint * vShine * (diffuseColor.rgb * 0.5 + 0.5) * 0.75 * smoothstep(0.035, 0.0, abs(sweep - 0.5));`
+    )
+    .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\niblIrradiance *= vShine;\nradiance *= vShine;');
+};
+const pieceMaterial = (color: string) => (models.isMetal(color) ? metal : land);
+
+/** What the metal mirrors: a bright sky with a dark horizon and two lamps */
+function MetalSky() {
+  const gl = useThree((s) => s.gl);
+  useLayoutEffect(() => {
+    const sky = new THREE.Scene();
+    const dome = new THREE.SphereGeometry(10, 32, 24);
+    const stops: [number, string][] = [[-1, '#d8c3a0'], [-0.45, '#fff6e6'], [-0.12, '#8d8478'], [0.06, '#59626c'], [0.28, '#dfe8ee'], [0.6, '#ffffff'], [1, '#dbe5ec']];
+    const colors: number[] = [];
+    for (let i = 0; i < dome.attributes.position.count; i++) {
+      const y = dome.attributes.position.getY(i) / 10;
+      const next = Math.max(1, stops.findIndex(([at]) => at >= y));
+      const [from, to] = [stops[next - 1], stops[next]];
+      new THREE.Color(from[1]).lerp(new THREE.Color(to[1]), clamp01((y - from[0]) / (to[0] - from[0]))).toArray(colors, i * 3);
+    }
+    dome.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
+    sky.add(new THREE.Mesh(dome, paint));
+    const lamp = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    lamp.color.setScalar(7);
+    const panel = new THREE.PlaneGeometry(4, 2.4);
+    for (const [x, y, z] of [[-5, 6, 4], [6, 5, -3]]) {
+      const mesh = new THREE.Mesh(panel, lamp);
+      mesh.position.set(x, y, z);
+      mesh.lookAt(0, 0, 0);
+      sky.add(mesh);
+    }
+    const generator = new THREE.PMREMGenerator(gl);
+    const target = generator.fromScene(sky, 0.02);
+    metal.envMap = target.texture;
+    metal.envMapIntensity = 1.15;
+    metal.needsUpdate = true;
+    for (const thing of [dome, paint, lamp, panel, generator]) thing.dispose();
+    return () => {
+      metal.envMap = null;
+      target.dispose();
+    };
+  }, [gl]);
+  return null;
+}
+
 const geometryCache = new Map<string, THREE.BufferGeometry>();
 function cached(key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry {
   let geometry = geometryCache.get(key);
@@ -118,6 +199,7 @@ const easeOutBack = (t: number) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow
 let animationsOff = false;
 const setAnimationsOff = (off: boolean) => {
   animationsOff = off;
+  glint.value = off ? 0 : 1;
 };
 const reducedMotion = () => animationsOff;
 
@@ -636,7 +718,7 @@ function BuildSite({ geometry, color }: { geometry: THREE.BufferGeometry; color:
   });
   return (
     <>
-      <mesh ref={house} geometry={geometry} material={land} castShadow receiveShadow />
+      <mesh ref={house} geometry={geometry} material={pieceMaterial(color)} castShadow receiveShadow />
       <mesh ref={frame} geometry={cached('scaffold', models.scaffold)} material={land} castShadow />
       <mesh ref={tool} geometry={cached('hammer', models.hammer)} material={land} position={[0.6, 0.3, 0.1]} scale={1.35} castShadow />
       <Beacon color={color} ms={BUILD_MS} />
@@ -667,7 +749,7 @@ function FallingPlank({ i, color }: { i: number; color: string }) {
       ref={ref}
       visible={false}
       geometry={cached(`plank${i}${color}`, () => models.roadPlank(color, i))}
-      material={land}
+      material={pieceMaterial(color)}
       castShadow
     />
   );
@@ -710,7 +792,7 @@ function Piece({
   }, [building, kind]);
   return (
     <group position={position} rotation={[0, turn, 0]}>
-      {!building && <mesh geometry={geometry} material={land} castShadow receiveShadow />}
+      {!building && <mesh geometry={geometry} material={pieceMaterial(color)} castShadow receiveShadow />}
       {building && (kind === 'road' ? <RoadWorks color={color} /> : <BuildSite geometry={geometry} color={color} />)}
     </group>
   );
@@ -1049,6 +1131,7 @@ function Scene(props: Board3DProps) {
   return (
     <>
       <Clock />
+      <MetalSky />
       <CameraRig
         view={view}
         zoom={props.zoom ?? 1}

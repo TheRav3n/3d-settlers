@@ -15,7 +15,7 @@ import { Slider } from '../ui/Slider';
 import { LeaveGameConfirm } from './LeaveGameConfirm';
 import { usePartyConnection } from '../../network/hooks';
 import { useGameNavigation } from '../../hooks/useGameNavigation';
-import { playerHex } from '@/components/board3d/layout';
+import { playerPaint } from '@/types';
 import type { PlayerColor } from '@/types';
 import { useSettings } from '@/hooks/useSettings';
 import { useAppDispatch } from '@/hooks/useAppDispatch';
@@ -320,7 +320,7 @@ const GameInfoTab: React.FC<{ onLeaveGame: () => void }> = ({ onLeaveGame }) => 
             <div key={player.id} className={styles.playerRow}>
               <div
                 className={styles.playerColor}
-                style={{ backgroundColor: playerHex(player.color as PlayerColor | null) }}
+                style={{ background: playerPaint(player.color as PlayerColor | null) }}
               />
               <span className={styles.playerName}>{player.name}</span>
               {player.isHost && (
