@@ -132,11 +132,12 @@ save('icons/icon_robber.svg', [96, 96], edged(CLOAK, `
   <circle cx="43.5" cy="37" r="3.2" fill="#ffd23f"/><circle cx="52.5" cy="37" r="3.2" fill="#ffd23f"/>
   ${p('M28 52Q48 66 68 52L70 60Q48 74 26 60Z', '#8b5cd6')}`));
 
-save('icons/icon_trophy.svg', [96, 96], `
+const TROPHY = `
   ${p('M28 18H12Q12 44 34 46M68 18H84Q84 44 62 46', 'none', 'stroke="#e0a21f" stroke-width="7"')}
   ${p('M42 50H54V72H42Z', '#c4851a')}${p('M28 72H68V86H28Z', '#7a4f32')}${p('M48 72H68V86H48Z', '#5b3823')}
   ${p('M26 10H70V34Q68 58 48 58Q28 58 26 34Z', '#ffd23f')}
-  ${p('M48 10H70V34Q68 58 48 58Z', '#e8ae26')}${p('M26 10H70V17H26Z', '#ffe893')}`);
+  ${p('M48 10H70V34Q68 58 48 58Z', '#e8ae26')}${p('M26 10H70V17H26Z', '#ffe893')}`;
+save('icons/icon_trophy.svg', [96, 96], TROPHY);
 
 // --- Cards -------------------------------------------------------------------
 
@@ -234,6 +235,24 @@ const STAR = `M${Array.from({ length: 10 }, (_, i) => {
 const devBack = back(['#7a4fc9', '#a98be6', '#cdb8f5'], p(STAR, '#ffd23f', 'stroke="#ffd23f" stroke-width="10" stroke-linejoin="round"'));
 save('cards/card_devcardback.svg', [292, 406], devBack);
 save('icons/icon_buy_dev_card.svg', [292, 406], devBack);
+
+const on = (x, y, s, body, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${body}</g>`;
+const mini = ([ground, rim], body) => `
+  <rect x="-54" y="-76" width="108" height="152" rx="18" fill="${ground}" stroke="#fffaf0" stroke-width="9"/>
+  ${p('M-48 -60Q-48 -70 -38 -70H40L-48 44Z', rim, 'opacity=".5"')}${body}`;
+const CROWN = 'M-84 62L-98 -40L-46 6L0 -74L46 6L98 -40L84 62Z';
+save('cards/card_dev_knight.svg', [292, 406], card(['#b9a2e8', '#d9cbf6', '#6b4bab'], on(36, 88, 2.3, knight('#d8453a'))));
+save('cards/card_dev_roadBuilding.svg', [292, 406], card(['#9fd6ea', '#c9ebf5', '#4f9dbb'],
+  on(58, 66, 1.85, road('#d98a4b')) + on(58, 172, 1.85, road('#d98a4b'))));
+save('cards/card_dev_yearOfPlenty.svg', [292, 406], card(['#a9dc96', '#cdeebd', '#5a9a48'],
+  on(106, 196, 1.12, mini(['#4f9a67', '#8fcaa0'], on(0, 52, 4.1, pine(0, 0, 1))), -12) +
+  on(188, 222, 1.12, mini(['#9a5f1c', '#c98a35'], on(0, 62, 0.62, ear(0, 0, -150).replace('330', '0'))), 12)));
+save('cards/card_dev_monopoly.svg', [292, 406], card(['#f2a08c', '#f9c8ba', '#b2493a'], on(146, 210, 1, `
+  ${p(CROWN, '#ffd23f', 'stroke="#fffaf0" stroke-width="12" stroke-linejoin="round"')}${p(CROWN, '#ffd23f')}
+  ${p('M0 -74L46 6L98 -40L84 62H0Z', '#e8ae26')}${p('M-84 62L-81 38H81L84 62Z', '#c4851a')}
+  <circle cx="-98" cy="-44" r="13" fill="#ffe893"/><circle cy="-78" r="15" fill="#ffe893"/><circle cx="98" cy="-44" r="13" fill="#ffe893"/>
+  <circle cx="-42" cy="50" r="8" fill="#5cc48f"/><circle cy="50" r="8" fill="#e5432f"/><circle cx="42" cy="50" r="8" fill="#6fa3f2"/>`)));
+save('cards/card_dev_victoryPoint.svg', [292, 406], card(['#8fb7ef', '#bdd6f9', '#4673b8'], on(36, 92, 2.3, TROPHY)));
 
 // --- Dice --------------------------------------------------------------------
 

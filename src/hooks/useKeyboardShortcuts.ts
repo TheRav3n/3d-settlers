@@ -11,7 +11,7 @@ export const SHORTCUTS = [
   { id: 'road', key: 'Q', description: tr('Build a road') },
   { id: 'settlement', key: 'W', description: tr('Build a settlement') },
   { id: 'city', key: 'E', description: tr('Build a city') },
-  { id: 'cards', key: 'R', description: tr('Development cards') },
+  { id: 'cards', key: 'R', description: tr('Buy card') },
   { id: 'trade', key: 'T', description: tr('Trade') },
   { id: 'costs', key: 'A', description: tr('Building costs') },
   { id: 'camera', key: 'S', description: tr('Switch between 2D and 3D') },

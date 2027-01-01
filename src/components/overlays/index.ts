@@ -63,11 +63,7 @@ export { RobberMoveSelector } from './RobberMoveSelector';
 export type { RobberMoveSelectorProps, HexPlayerInfo } from './RobberMoveSelector';
 
 // Development Card Components
-export { DevCardModal } from './DevCardModal';
-export type { DevCardModalProps } from './DevCardModal';
 
-export { DevCardBuyConfirm } from './DevCardBuyConfirm';
-export type { DevCardBuyConfirmProps } from './DevCardBuyConfirm';
 
 export { KnightCardOverlay } from './KnightCardOverlay';
 export type { KnightCardOverlayProps, KnightPhase } from './KnightCardOverlay';

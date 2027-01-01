@@ -288,7 +288,7 @@
 .tool:hover:not(:disabled) { background: #3a5f92; transform: translateY(-2px); }
 .tool:disabled { opacity: 0.45; cursor: not-allowed; }
 .tool[data-active='true'] { border-color: var(--sun); background: #3a5f92; }
-.tool[data-ready='true'] { border-color: #b78bff; }
+.toolSlot { position: relative; display: flex; }
 
 .turn { position: relative; display: flex; }
 .turn .main { flex: 1; }
@@ -378,6 +378,13 @@
 }
 
 /* --- Small screens --- */
+@media (max-width: 1420px) {
+  .page[data-devs='true'] .tool { width: 58px; font-size: 0.7rem; }
+  .page[data-devs='true'] .card { width: 40px; }
+}
+@media (max-width: 1240px) {
+  .page[data-devs='true'] .bottom { flex-wrap: wrap; }
+}
 @media (max-width: 1240px) {
   .tool { width: 58px; font-size: 0.7rem; }
   .card { width: 40px; }
@@ -391,6 +398,7 @@
   /* The button that ends the turn has a row to itself here */
   .undo { right: auto; left: calc(100% + 10px); bottom: 6px; }
   .undo span { display: none; }
+  .toolSlot { position: static; }
 }
 @media (max-width: 900px) {
   .top { left: 10px; right: 10px; top: 66px; }
@@ -401,10 +409,15 @@
   .hand { padding: 5px 8px; }
   .card img { height: 48px; }
   .main { min-height: 52px; min-width: 100px; }
-  .tools { padding: 5px; width: 100%; justify-content: center; }
+  /* The turn button sits next to the hand, with the tools below */
+  .tools { order: 1; padding: 5px; width: 100%; justify-content: center; }
+  .undo { left: auto; right: 0; bottom: calc(100% + 10px); padding: 9px 12px; }
   .tool img { height: 26px; }
-  .tool { flex: 1; min-width: 0; }
+  .tool, .toolSlot { flex: 1; min-width: 0; }
   .gain { left: 50%; bottom: 170px; }
+  .page[data-devs='true'] .offers { bottom: 268px; }
+  .page[data-devs='true'] .sidebar { bottom: 232px; }
+  .page[data-devs='true'] .gain { bottom: 232px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page *, .loadingHex { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

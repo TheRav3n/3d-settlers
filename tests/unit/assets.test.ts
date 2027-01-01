@@ -17,7 +17,7 @@ describe('pictures and sounds', () => {
   });
 
   it('are all used by something', () => {
-    const patterns = used.map((path) => new RegExp(`^${path.replace(/\$\{.*?\}/g, '[a-z0-9]+')}$`));
+    const patterns = used.map((path) => new RegExp(`^${path.replace(/\$\{.*?\}/g, '[a-zA-Z0-9]+')}$`));
     const unused = files('public')
       .map((f) => f.replace('public', ''))
       .filter((f) => !patterns.some((p) => p.test(f)) && !getAllSoundPaths().includes(f));

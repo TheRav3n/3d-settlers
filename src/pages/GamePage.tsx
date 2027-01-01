@@ -55,15 +55,16 @@ import {
 import { selectDiceCounts, selectUndo } from '@/game/state/slices/gameSlice';
 import type { TradeOfferExtended } from '@/game/state/slices/tradeSlice';
 import type { BuildMode } from '@/game/state/slices/uiSlice';
+import type { DevelopmentCardType } from '@/types/cards';
 import type { PlayerColor, ResourceCounts, ResourceType } from '@/types/common';
 import { DICE_MS, playerHex } from '@/components/board3d/layout';
 import { GameContainer } from '@/components/game';
 import { GameBoard } from '@/components/board';
 import { Bank, GameLog, PlayerPanelList } from '@/components/panels';
+import { Bubble, DevCards } from '@/components/panels/DevCards';
 import { DiceStats } from '@/components/panels/DiceStats';
 import {
   BuildingCostReference,
-  DevCardModal,
   DiscardModal,
   MonopolyModal,
   StealSelector,
@@ -335,9 +336,11 @@ export function GamePage() {
 
   const pickBuild = (type: Buildable) =>
     board.buildMode === type ? board.cancelBuildMode() : board.setBuildMode(type);
-  const unplayed = devCards.myDevCards.filter((c) => !c.isPlayed).length;
+  const hasDevCards = devCards.myDevCards.some((c) => !c.isPlayed);
+  const canBuyCard = settled && devCards.canBuyDevCard && devCards.deckCount > 0;
+  const [openCard, setOpenCard] = useState<DevelopmentCardType | 'buy' | null>(null);
+  const closeCard = useCallback(() => setOpenCard(null), []);
   const mustRoll = phase === 'roll' && isMyTurn;
-  const canSeeCards = unplayed > 0 || (isMyTurn && phase === 'main');
   const playing = phase !== 'lobby' && phase !== 'ended';
   // Not before the dice lie still, or a second press on "Roll dice" would end the turn
   const mayEnd = canEndTurn && settled;
@@ -348,13 +351,13 @@ export function GamePage() {
     road: canPlace('road') ? () => pickBuild('road') : undefined,
     settlement: canPlace('settlement') ? () => pickBuild('settlement') : undefined,
     city: canPlace('city') ? () => pickBuild('city') : undefined,
-    cards: playing && canSeeCards ? () => dispatch(openModal({ type: 'development-card' })) : undefined,
+    cards: canBuyCard ? () => setOpenCard(openCard === 'buy' ? null : 'buy') : undefined,
     trade: canTrade ? () => dispatch(openModal({ type: 'trade' })) : undefined,
     costs: playing ? toggleCosts : undefined,
     camera: () => lookFrom(view.angle === 'above' ? 'tilted' : 'above'),
     settings: playing ? () => dispatch(openModal({ type: 'settings' })) : undefined,
     undo: canUndo ? actions.undo : undefined,
-    cancel: board.buildMode !== 'none' ? board.cancelBuildMode : undefined,
+    cancel: openCard ? closeCard : board.buildMode !== 'none' ? board.cancelBuildMode : undefined,
   });
 
   const close = useCallback(() => {
@@ -436,7 +439,7 @@ export function GamePage() {
 
   return (
     <GameContainer>
-      <div className={styles.page} data-still={!animated}>
+      <div className={styles.page} data-still={!animated} data-devs={hasDevCards}>
         <div className={styles.board}>
           <GameBoard
             view={view}
@@ -462,7 +465,7 @@ export function GamePage() {
             canRoll={mustRoll}
             onRoll={actions.rollDice}
             insetRight={narrow ? 0 : 330}
-            insetBottom={narrow ? 150 : 100}
+            insetBottom={narrow ? (hasDevCards ? 212 : 150) : 100}
           />
         </div>
 
@@ -603,6 +606,22 @@ export function GamePage() {
               </div>
             ))}
           </div>
+          <DevCards
+            cards={devCards.myDevCards}
+            turn={devCards.currentTurn}
+            isMyTurn={isMyTurn}
+            canPlay={phase === 'main' || phase === 'roll'}
+            hasPlayed={devCards.hasPlayedThisTurn}
+            open={openCard === 'buy' ? null : openCard}
+            onOpen={setOpenCard}
+            onClose={closeCard}
+            onPlay={(type) => {
+              setOpenCard(null);
+              if (type === 'yearOfPlenty') dispatch(openModal({ type: 'year-of-plenty' }));
+              else if (type === 'monopoly') dispatch(openModal({ type: 'monopoly' }));
+              else if (type !== 'victoryPoint') actions.playDevCard(type);
+            }}
+          />
           <div className={styles.tools}>
             <button
               className={styles.tool}
@@ -613,17 +632,30 @@ export function GamePage() {
               <img src="/assets/icons/icon_trade.svg" alt="" />
               <span>{tr('Trade')}</span>
             </button>
-            <button
-              className={styles.tool}
-              data-ready={devCards.canPlayDevCard}
-              disabled={!canSeeCards}
-              onClick={() => dispatch(openModal({ type: 'development-card' }))}
-              title={tr(`See, play or buy development cards (${keys.cards})`)}
-            >
-              <img src="/assets/cards/card_devcardback.svg" alt="" />
-              <span>{tr('Cards')}</span>
-              {unplayed > 0 && <i>{unplayed}</i>}
-            </button>
+            <div className={styles.toolSlot} data-bubble>
+              <button
+                className={styles.tool}
+                data-active={openCard === 'buy'}
+                disabled={!canBuyCard}
+                onClick={() => setOpenCard(openCard === 'buy' ? null : 'buy')}
+                title={devCards.deckCount > 0 ? `${tr('Costs 1 ore, 1 grain, 1 wool')} (${keys.cards})` : tr('No cards left in the deck')}
+              >
+                <img src="/assets/cards/card_devcardback.svg" alt="" />
+                <span>{tr('Buy card')}</span>
+              </button>
+              {openCard === 'buy' && canBuyCard && (
+                <Bubble
+                  title={tr('Development card')}
+                  text={`${tr('You get a random card and can play it from your next turn.')} ${tr('Costs 1 ore, 1 grain, 1 wool')}.`}
+                  action={tr('Buy card')}
+                  onAction={() => {
+                    setOpenCard(null);
+                    devCards.buyDevCard();
+                  }}
+                  onClose={closeCard}
+                />
+              )}
+            </div>
             {buildButton('road')}
             {buildButton('settlement')}
             {buildButton('city')}
@@ -713,26 +745,6 @@ export function GamePage() {
                 requesting: o.requesting,
               });
               close();
-            }}
-          />
-        )}
-        {modal.type === 'development-card' && (
-          <DevCardModal
-            isOpen
-            onClose={close}
-            cards={devCards.myDevCards}
-            currentTurn={devCards.currentTurn}
-            hasPlayedThisTurn={devCards.hasPlayedThisTurn}
-            isPlayerTurn={isMyTurn && (phase === 'main' || phase === 'roll')}
-            onBuyCard={devCards.buyDevCard}
-            canBuyCard={devCards.canBuyDevCard}
-            deckCount={devCards.deckCount}
-            onPlayCard={(type) => {
-              close();
-              if (type === 'knight') actions.playDevCard('knight');
-              else if (type === 'roadBuilding') actions.playDevCard('roadBuilding');
-              else if (type === 'yearOfPlenty') dispatch(openModal({ type: 'year-of-plenty' }));
-              else if (type === 'monopoly') dispatch(openModal({ type: 'monopoly' }));
             }}
           />
         )}
