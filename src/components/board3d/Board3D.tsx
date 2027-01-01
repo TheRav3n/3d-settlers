@@ -594,6 +594,7 @@ function Beacon({ color, ms }: { color: string; ms: number }) {
   );
 }
 
+/** The sounds follow these times: see scripts/build-sounds.mjs */
 const BUILD_MS = 2100;
 /** Share of the time spent on each hammer blow, and when the scaffolding goes */
 const BLOWS = [0.2, 0.36, 0.52, 0.68];

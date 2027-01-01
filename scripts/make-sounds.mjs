@@ -7,6 +7,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { city, road, settlement } from './build-sounds.mjs';
 
 const RATE = 44100;
 const OUT = fileURLToPath(new URL('../public/assets/sounds/', import.meta.url));
@@ -158,7 +159,6 @@ function roll(seed) {
 }
 
 const wood = dice(5);
-const hammer = (times, hz) => times.map((t, i) => [t, knock(hz * (1 + 0.05 * i), wood, 1.2), 0.75 + 0.12 * i]);
 const tune = (make, step, notes, ring) => notes.map((note, i) => [i * step, make(note, ring)]);
 const later = (seconds, parts) => parts.map(([at, ...rest]) => [at + seconds, ...rest]);
 
@@ -176,9 +176,10 @@ function save(name, samples, peakDb) {
 }
 
 for (const n of [1, 2, 3, 4]) save(`dice_roll_${n}`, roll(30 + n), -8);
-save('road_place', play(0.5, hammer([0, 0.13], 300)), -10);
-save('settlement_place', play(1, [...hammer([0, 0.12, 0.24], 380), [0.36, marimba('G4')], [0.36, marimba('C5'), 0.6]]), -10);
-save('city_place', play(1.5, [...hammer([0, 0.1, 0.2, 0.3], 330), ...later(0.42, tune(marimba, 0.08, ['C5', 'E5', 'G5'], 1.3)), [0.42, drum(95), 0.8]]), -9);
+const site = dice(7);
+save('road_place', road(site), -9.6);
+save('settlement_place', settlement(site), -9.6);
+save('city_place', city(site), -9.6);
 
 save('your_turn', play(1.1, tune(bell, 0.13, ['G5', 'C6'])), -13);
 save('timer_warning', play(0.6, [[0, knock(980, wood)], [0.25, knock(740, wood)]]), -12);
