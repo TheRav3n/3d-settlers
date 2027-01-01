@@ -404,7 +404,7 @@ export function GamePage() {
       ? tr(`Waiting for ${robber.waitingForDiscard.map((p) => p.name).join(', ')} to discard`)
       : PROMPTS.discard;
   } else if (!isMyTurn) {
-    prompt = `${active?.name ?? tr('Someone')} ${WAITING[phase] ?? tr('is playing')}`;
+    prompt = `${active?.name ?? tr('Someone')} ${WAITING[phase] ?? (roll ? tr('rolls') : tr('is playing'))}`; // the total follows it
   } else if (phase === 'road-building') {
     prompt = tr(`Place ${roadBuildingRemaining} free road${roadBuildingRemaining === 1 ? '' : 's'}`);
   } else if (board.buildMode !== 'none') {

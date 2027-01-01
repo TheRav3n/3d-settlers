@@ -265,6 +265,7 @@ const texts: Record<string, string> = {
   'is stealing a card': 'stiehlt eine Karte',
   'is placing free roads': 'setzt kostenlose Straßen',
   'is playing': 'ist dran',
+  'rolls': 'würfelt',
   'Someone': 'Jemand',
   'The game is over': 'Das Spiel ist vorbei',
   'Pick a glowing path for your road': 'Wähle einen leuchtenden Weg für deine Straße',
