@@ -108,20 +108,6 @@ for (const [, name, hex] of colors) {
 
 // --- Icons -------------------------------------------------------------------
 
-/** A thick arrow cut out of the same wood as the roads; `way` is 1 for right and -1 for left. */
-const swap = (x, y, way, c) => {
-  const at = (points, down = 0) => points.map(([px, py]) => `${x + way * px} ${y + py + down}`).join('L');
-  const face = [[-36, -6], [8, -6], [8, -15], [38, 3], [8, 21], [8, 12], [-36, 12]];
-  const side = [[-36, 12], [8, 12], [8, 21], [38, 3], [38, 10], [8, 28], [8, 19], [-36, 19]];
-  return edged(
-    `M${at([...face.slice(0, 4), [38, 10], [8, 28], [8, 19], [-36, 19]])}Z`,
-    `${p(`M${at(side)}Z`, dark(c, 0.4))}${p(`M${at(face)}Z`, c)}
-     ${p(`M${at([[-36, 3], [38, 3], [8, 21], [8, 12], [-36, 12]])}Z`, dark(c, 0.14))}
-     ${p(`M${at([[-36, -6], [8, -6], [8, -15], [14, -11.4], [12, -2], [-36, -2]])}Z`, light(c, 0.45))}`
-  );
-};
-save('icons/icon_trade.svg', [96, 96], swap(47, 20, 1, '#ffc62e') + swap(49, 63, -1, '#4db583'));
-
 save('icons/icon_largest_army.svg', [96, 96], `
   <g transform="translate(46 54) rotate(-42) scale(1.12)">${SWORD}</g>
   <g transform="translate(50 54) rotate(42) scale(1.12)">${SWORD}</g>`);
@@ -248,6 +234,13 @@ const on = (x, y, s, body, turn = 0) => `<g transform="translate(${x} ${y}) rota
 const mini = ([ground, rim], body) => `
   <rect x="-54" y="-76" width="108" height="152" rx="18" fill="${ground}" stroke="#fffaf0" stroke-width="9"/>
   ${p('M-48 -60Q-48 -70 -38 -70H40L-48 44Z', rim, 'opacity=".5"')}${body}`;
+// Two cards changing places
+const swap = (c) => edged('M49 9Q74 7 77 25L87 24L72 42L57 27L66 26Q64 19 49 21Z',
+  p('M49 9Q74 7 77 25L87 24L72 42L57 27L66 26Q64 19 49 21Z', c) + p('M49 9Q74 7 77 25L87 24L72 42L71.5 25.5Q69 13 49 15Z', dark(c, 0.25)), 6);
+save('icons/icon_trade.svg', [96, 96], `
+  ${on(28, 37, 0.42, mini(['#4f9a67', '#8fcaa0'], on(0, 52, 4.1, pine(0, 0, 1))), -8)}
+  ${on(68, 59, 0.42, mini(['#f0b48f', '#f9d2b7'], on(-46, 14, 0.92, brick(0, 0))), -8)}
+  ${swap('#ffd23f')}<g transform="rotate(180 48 48)">${swap('#ffd23f')}</g>`);
 const CROWN = 'M-84 62L-98 -40L-46 6L0 -74L46 6L98 -40L84 62Z';
 save('cards/card_dev_knight.svg', [292, 406], card(['#b9a2e8', '#d9cbf6', '#6b4bab'], on(36, 88, 2.3, knight('#d8453a'))));
 save('cards/card_dev_roadBuilding.svg', [292, 406], card(['#9fd6ea', '#c9ebf5', '#4f9dbb'],
