@@ -1,0 +1,10 @@
+.git
+.claude
+.wrangler
+party/.wrangler
+node_modules
+dist
+tests
+*.md
+*.log
+.env*

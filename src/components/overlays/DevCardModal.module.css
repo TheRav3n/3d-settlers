@@ -1,0 +1,293 @@
+/* Dev Card Modal Container */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Stats Header */
+.statsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: #234168;
+  border-radius: 8px;
+}
+
+.totalCards {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #dddddd;
+}
+
+.playedBadge {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  background-color: #7f1d1d;
+  color: #fecaca;
+  border-radius: 4px;
+}
+
+/* Empty State */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.emptyState p {
+  margin: 0;
+  font-size: 1rem;
+  color: #9db6d6;
+}
+
+.emptyHint {
+  font-size: 0.85rem !important;
+  color: #88a3c6 !important;
+}
+
+/* Buy Button */
+.buyButton {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  background-color: #3b82f6;
+  color: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.buyButton:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
+.buyButton:disabled {
+  background-color: #3a5f92;
+  color: #9db6d6;
+  cursor: not-allowed;
+}
+
+/* Cards Grid */
+.cardsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardTypeGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Card Button */
+.cardButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 100px;
+  padding: 16px 12px;
+  border: 2px solid #2c4c78;
+  border-radius: 10px;
+  background-color: #1b3354;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.cardButton:hover:not(.cardButtonDisabled) {
+  background-color: #234168;
+  border-color: var(--card-color);
+  transform: translateY(-2px);
+}
+
+.cardButtonSelected {
+  background-color: #234168;
+  border-color: var(--card-color) !important;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.3);
+}
+
+.cardButtonDisabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cardButtonNew {
+  animation: newCardPulse 2s ease-in-out infinite;
+}
+
+@keyframes newCardPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+  }
+  50% {
+    box-shadow: 0 0 12px 2px rgba(76, 175, 80, 0.3);
+  }
+}
+
+/* Card Icon */
+.cardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+/* Card Info */
+.cardInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cardName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+}
+
+.newBadge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  background-color: #22a37a;
+  color: #ffffff;
+  border-radius: 4px;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.disabledReason {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  color: #9db6d6;
+  white-space: nowrap;
+}
+
+/* Selected Detail */
+.selectedDetail {
+  padding: 16px;
+  background-color: #234168;
+  border-radius: 8px;
+  border-left: 4px solid var(--card-color);
+  animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.detailHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.detailName {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.detailDescription {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #b9cce4;
+  line-height: 1.5;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #2c4c78;
+}
+
+.cancelButton,
+.playButton {
+  flex: 1;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cancelButton {
+  border: 1px solid #3a5f92;
+  background-color: transparent;
+  color: #b9cce4;
+}
+
+.cancelButton:hover {
+  background-color: #2c4c78;
+  color: #ffffff;
+}
+
+.playButton {
+  border: none;
+  background-color: #22a37a;
+  color: #ffffff;
+}
+
+.playButton:hover:not(:disabled) {
+  background-color: #1b8a66;
+}
+
+.playButton:disabled {
+  background-color: #3a5f92;
+  color: #9db6d6;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .cardsGrid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cardTypeGroup {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .cardButton {
+    min-width: calc(50% - 4px);
+    max-width: calc(50% - 4px);
+  }
+}

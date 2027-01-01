@@ -1,0 +1,82 @@
+.card {
+  flex: none;
+  padding: 8px 12px 10px;
+  border-radius: 18px;
+  background: #fffaf0;
+  color: #14243d;
+  box-shadow: 0 8px 24px rgba(14, 50, 80, 0.3);
+  animation: open 0.2s ease-out;
+}
+@keyframes open { from { opacity: 0; transform: translateY(-8px); } }
+
+.card header { display: flex; align-items: center; justify-content: space-between; }
+.card h3 { margin: 0; font: 700 1.05rem var(--font-display); }
+.card header button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #14243d;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.card header button:hover { background: #ece2cb; }
+
+.card ul { margin: 0; padding: 0; list-style: none; }
+.card li { padding: 4px 8px 5px; border-radius: 10px; }
+.card li + li { margin-top: 2px; }
+.card li[data-ready='true'] { background: #d5efdc; }
+
+.name { display: flex; align-items: baseline; justify-content: space-between; font-size: 0.9rem; }
+.name span { font-size: 0.75rem; color: #5b6a80; }
+li[data-ready='true'] .name span { color: #14704f; font-weight: 700; }
+
+.cost { display: flex; align-items: center; gap: 5px; }
+.resource { position: relative; display: flex; }
+.resource img { height: 32px; }
+.resource[data-held='false'] img { opacity: 0.45; }
+.resource[data-held='true']::after {
+  content: '✓';
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #fffaf0;
+  background: #1b8a66;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+.piece { width: 28px; height: 26px; margin-left: auto; object-fit: contain; }
+.points { width: 34px; text-align: right; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+
+.card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 7px 8px 0;
+  border-top: 1px solid #ddd0b3;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.card footer span { display: flex; align-items: center; gap: 3px; }
+.card footer img { height: 20px; }
+.card footer [data-good='true'] { color: #14704f; font-weight: 800; }
+
+/* Low screens: one line each, so the events below stay in view */
+@media (max-height: 820px) {
+  .card li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; }
+  .name { flex: none; width: 88px; font-size: 0.82rem; line-height: 1.15; }
+  .name span { display: none; }
+  .cost { flex: 1; gap: 3px; }
+  .resource img { height: 28px; }
+  .piece { width: 22px; }
+  .points { width: 30px; font-size: 0.75rem; }
+}

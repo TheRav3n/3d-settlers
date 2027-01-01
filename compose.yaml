@@ -1,0 +1,16 @@
+# docker compose up -d --build, then open http://localhost:8080
+services:
+  settlers:
+    build:
+      context: .
+      args:
+        VITE_DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-en}
+    ports:
+      - '${PORT:-8080}:8080'
+    volumes:
+      - games:/data
+    init: true
+    restart: unless-stopped
+
+volumes:
+  games:
