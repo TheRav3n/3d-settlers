@@ -108,11 +108,19 @@ for (const [, name, hex] of colors) {
 
 // --- Icons -------------------------------------------------------------------
 
-const arrow = (c) =>
-  `${p('M8 22H56V8L88 30L56 52V38H8Z', c)}${p('M8 30H88L56 52V38H8Z', dark(c, 0.22))}`;
-save('icons/icon_trade.svg', [96, 96], `
-  <g transform="translate(0 -1)">${arrow('#ffd23f')}</g>
-  <g transform="rotate(180 48 48) translate(0 -1)">${arrow('#5cc48f')}</g>`);
+/** A thick arrow cut out of the same wood as the roads; `way` is 1 for right and -1 for left. */
+const swap = (x, y, way, c) => {
+  const at = (points, down = 0) => points.map(([px, py]) => `${x + way * px} ${y + py + down}`).join('L');
+  const face = [[-36, -6], [8, -6], [8, -15], [38, 3], [8, 21], [8, 12], [-36, 12]];
+  const side = [[-36, 12], [8, 12], [8, 21], [38, 3], [38, 10], [8, 28], [8, 19], [-36, 19]];
+  return edged(
+    `M${at([...face.slice(0, 4), [38, 10], [8, 28], [8, 19], [-36, 19]])}Z`,
+    `${p(`M${at(side)}Z`, dark(c, 0.4))}${p(`M${at(face)}Z`, c)}
+     ${p(`M${at([[-36, 3], [38, 3], [8, 21], [8, 12], [-36, 12]])}Z`, dark(c, 0.14))}
+     ${p(`M${at([[-36, -6], [8, -6], [8, -15], [14, -11.4], [12, -2], [-36, -2]])}Z`, light(c, 0.45))}`
+  );
+};
+save('icons/icon_trade.svg', [96, 96], swap(47, 20, 1, '#ffc62e') + swap(49, 63, -1, '#4db583'));
 
 save('icons/icon_largest_army.svg', [96, 96], `
   <g transform="translate(46 54) rotate(-42) scale(1.12)">${SWORD}</g>
