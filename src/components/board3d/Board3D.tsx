@@ -119,11 +119,11 @@ metal.onBeforeCompile = (shader) => {
        vec3 toEye = normalize(cameraPosition - vAt);
        float band = sin((vAt.x + vAt.y * 1.4 - vAt.z * 0.6) * 10.0 + toEye.x * 7.0 + toEye.y * 4.0);
        vec3 polished = diffuseColor.rgb * mix(0.38, 1.0, smoothstep(-0.95, 0.25, band));
-       polished = mix(polished, min(vec3(1.0), diffuseColor.rgb * 1.5 + 0.1), 0.85 * smoothstep(0.7, 1.0, band));
+       polished = mix(polished, diffuseColor.rgb * 1.25, 0.85 * smoothstep(0.7, 1.0, band));
        diffuseColor.rgb = mix(diffuseColor.rgb, polished, vShine);`
     )
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.24, vShine);')
-    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vShine * 0.9;')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vShine;')
     .replace(
       '#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
@@ -136,7 +136,9 @@ metal.onBeforeCompile = (shader) => {
        float sweep = fract((vAt.x + vAt.y * 0.8 - vAt.z * 0.5) * 0.11 - uTime * 0.13);
        totalEmissiveRadiance += uGlint * vShine * (diffuseColor.rgb * 0.5 + 0.5) * 0.75 * smoothstep(0.035, 0.0, abs(sweep - 0.5));`
     )
-    .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\niblIrradiance *= vShine;\nradiance *= vShine;');
+    .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\niblIrradiance *= vShine;\nradiance *= vShine;')
+    // Seen from the side everything mirrors white, which would wash out the colour
+    .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = mix(material.specularF90, 0.0, vShine);');
 };
 const pieceMaterial = (color: string) => (models.isMetal(color) ? metal : land);
 
@@ -158,7 +160,7 @@ function MetalSky() {
     const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
     sky.add(new THREE.Mesh(dome, paint));
     const lamp = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-    lamp.color.setScalar(7);
+    lamp.color.setScalar(2);
     const panel = new THREE.PlaneGeometry(4, 2.4);
     for (const [x, y, z] of [[-5, 6, 4], [6, 5, -3]]) {
       const mesh = new THREE.Mesh(panel, lamp);
@@ -169,7 +171,7 @@ function MetalSky() {
     const generator = new THREE.PMREMGenerator(gl);
     const target = generator.fromScene(sky, 0.02);
     metal.envMap = target.texture;
-    metal.envMapIntensity = 1.15;
+    metal.envMapIntensity = 0.95;
     metal.needsUpdate = true;
     for (const thing of [dome, paint, lamp, panel, generator]) thing.dispose();
     return () => {
