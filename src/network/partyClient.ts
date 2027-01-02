@@ -10,9 +10,11 @@ import PartySocket from 'partysocket';
 import type { ClientMessage, HostMessage, ServerMessage } from '@/types/network';
 import {
   clearRoomSession,
+  getPlayerColor,
   getPlayerName,
   getSessionToken,
   saveSessionOnJoin,
+  setPlayerColor,
   setSessionToken,
 } from './session';
 import { CONNECTION_TIMEOUT_MS, PARTYKIT_HOST, PARTYKIT_PARTY, PING_INTERVAL_MS } from './constants';
@@ -68,7 +70,12 @@ class PartyClient {
 
     socket.addEventListener('open', () => {
       socket.send(
-        JSON.stringify({ type: 'JOIN_ROOM', playerName, sessionToken: getSessionToken() })
+        JSON.stringify({
+          type: 'JOIN_ROOM',
+          playerName,
+          sessionToken: getSessionToken(),
+          color: getPlayerColor(),
+        })
       );
     });
     socket.addEventListener('message', (event) => {
@@ -117,6 +124,8 @@ class PartyClient {
   send(message: ClientMessage): void {
     if (!this.socket || !this.isConnected) throw new Error('Not connected to server');
     this.socket.send(JSON.stringify(message));
+    // Only what they chose: a color they got because theirs was taken doesn't replace it
+    if (message.type === 'SELECT_COLOR') setPlayerColor(message.color);
   }
 
   on<T extends (HostMessage | ServerMessage)['type']>(
@@ -157,6 +166,10 @@ class PartyClient {
 
       case 'LOBBY_STATE':
         this._isHost = message.state.hostId === this._playerId;
+        if (!getPlayerColor()) {
+          const me = message.state.players.find((p: { id: string }) => p.id === this._playerId);
+          if (me?.color) setPlayerColor(me.color);
+        }
         break;
 
       case 'HOST_MIGRATED':

@@ -143,7 +143,7 @@ export class OpenCatanServer extends Server<Env> {
     }
 
     if (message.type === 'JOIN_ROOM') {
-      return this.join(conn, message.playerName, message.sessionToken);
+      return this.join(conn, message.playerName, message.sessionToken, message.color);
     }
     if (message.type === 'PING') return this.send(conn, { type: 'PONG' });
 
@@ -301,7 +301,7 @@ export class OpenCatanServer extends Server<Env> {
 
   // --- Seats ---------------------------------------------------------------
 
-  private async join(conn: Connection<SeatState>, name: string, token?: string) {
+  private async join(conn: Connection<SeatState>, name: string, token?: string, wanted?: PlayerColor) {
     if (await this.isOver()) {
       // Same code, new game: the lobby opens again with the rules they used
       this.room = { ...newRoom(), settings: this.room.settings };
@@ -330,7 +330,8 @@ export class OpenCatanServer extends Server<Env> {
       player = {
         id: generatePlayerId(),
         name: checked.sanitized,
-        color: free[0] ?? null,
+        // The colour they had last time, unless somebody here already has it
+        color: free.find((c) => c === wanted) ?? free[0] ?? null,
         sessionToken: generateSessionToken(),
         isConnected: true,
         isReady: false,

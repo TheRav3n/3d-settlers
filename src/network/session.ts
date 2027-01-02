@@ -17,6 +17,7 @@
  */
 
 import { v4 as uuidv4 } from 'uuid';
+import type { PlayerColor } from '@/types';
 
 // ============================================================================
 // Constants
@@ -33,6 +34,9 @@ export const ROOM_CODE_KEY = 'opencatan_room_code';
 
 /** LocalStorage key for player name */
 export const PLAYER_NAME_KEY = 'opencatan_player_name';
+
+/** LocalStorage key for the color they chose last */
+export const PLAYER_COLOR_KEY = 'opencatan_player_color';
 
 /** Session expiry time in milliseconds (24 hours) */
 export const SESSION_EXPIRY_MS = 24 * 60 * 60 * 1000;
@@ -214,6 +218,23 @@ export function setPlayerName(name: string): void {
     localStorage.setItem(PLAYER_NAME_KEY, name);
   } catch (error) {
     console.error('Error setting player name:', error);
+  }
+}
+
+/** The color they chose last, which they get again when it is free */
+export function getPlayerColor(): PlayerColor | undefined {
+  try {
+    return (localStorage.getItem(PLAYER_COLOR_KEY) as PlayerColor | null) ?? undefined;
+  } catch {
+    return undefined; // Storage can be blocked
+  }
+}
+
+export function setPlayerColor(color: PlayerColor): void {
+  try {
+    localStorage.setItem(PLAYER_COLOR_KEY, color);
+  } catch {
+    // Then they get a random one next time
   }
 }
 

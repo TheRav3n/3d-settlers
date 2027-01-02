@@ -174,6 +174,7 @@ export type ClientMessage =
       type: 'JOIN_ROOM';
       playerName: string;
       sessionToken?: string; // For reconnection
+      color?: PlayerColor; // The one they had last time
     }
   | {
       type: 'SELECT_COLOR';

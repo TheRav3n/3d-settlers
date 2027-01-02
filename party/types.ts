@@ -129,6 +129,8 @@ export interface JoinRoomMessage {
   playerName: string;
   /** Optional: existing session token for reconnection */
   sessionToken?: string;
+  /** Optional: the color they would like, if it is free */
+  color?: PlayerColor;
 }
 
 /** Player selects a color */
