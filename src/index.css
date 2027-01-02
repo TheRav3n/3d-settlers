@@ -131,7 +131,8 @@ p {
   cursor: not-allowed;
 }
 
-input,
+/* Not the sliders: with a text field's padding they stop before the ends */
+input:where(:not([type='range'])),
 select,
 textarea {
   font-family: inherit;
@@ -144,7 +145,7 @@ textarea {
   transition: all var(--transition-fast);
 }
 
-input:focus,
+input:where(:not([type='range'])):focus,
 select:focus,
 textarea:focus {
   outline: none;

@@ -63,7 +63,9 @@ export const Slider: React.FC<SliderProps> = ({
   };
 
   // Calculate percentage for track fill
-  const percentage = ((value - min) / (max - min)) * 100;
+  const part = (value - min) / (max - min);
+  // The middle of the 18px thumb, which is where the fill has to end
+  const filled = `calc(9px + (100% - 18px) * ${part})`;
 
   // Format the display value
   const displayValue = formatValue ? formatValue(value) : `${value}`;
@@ -92,7 +94,7 @@ export const Slider: React.FC<SliderProps> = ({
           disabled={disabled}
           className={`${styles.slider} ${disabled ? styles.sliderDisabled : ''}`}
           style={{
-            background: `linear-gradient(to right, var(--color-primary) ${percentage}%, var(--color-surface-2) ${percentage}%)`,
+            background: `linear-gradient(to right, var(--color-primary) ${filled}, var(--color-surface-2) ${filled})`,
           }}
         />
       </div>
